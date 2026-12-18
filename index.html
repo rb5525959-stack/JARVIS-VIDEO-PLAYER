@@ -1,1 +1,151 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS Video Player</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090d16;color:white;
+ font-family:Arial,sans-serif;padding:20px;
+}
+header{text-align:center;margin:15px 0 25px}
+header h1{color:#50d6ff;margin-bottom:5px}
+header p{color:#9ba9bd}
+.player{
+ max-width:850px;margin:auto;background:#151d2c;
+ padding:18px;border-radius:18px;
+ border:1px solid #29384e;
+}
+.screen{
+ background:#000;border-radius:12px;
+ overflow:hidden;min-height:220px;
+ display:flex;align-items:center;justify-content:center;
+}
+video{width:100%;max-height:65vh;display:block}
+.placeholder{text-align:center;color:#aab8cc;padding:30px}
+.upload{
+ display:block;text-align:center;margin:20px 0;
+ padding:15px;background:#126b9d;
+ border-radius:12px;cursor:pointer;
+ font-weight:bold;
+}
+.upload input{display:none}
+button,select{
+ padding:11px 15px;border:0;border-radius:9px;
+ background:#263a55;color:white;font-size:15px;
+}
+button:active{background:#126b9d}
+.controls{
+ display:flex;gap:10px;flex-wrap:wrap;
+ margin-top:15px;align-items:center;
+}
+#filename{color:#9fb4ca;overflow-wrap:anywhere;margin-top:15px}
+.drop{
+ border:2px dashed #45617d;padding:20px;
+ text-align:center;border-radius:12px;
+ margin-top:15px;color:#b4c5da;
+}
+.drop.active{border-color:#50d6ff}
+footer{text-align:center;color:#77869b;margin:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>▶ JARVIS PLAYER</h1>
+<p>Your All-in-One Video Player</p>
+</header>
+
+<main class="player">
+<div class="screen" id="screen">
+<div class="placeholder" id="placeholder">
+<h2>▶</h2>
+<p>Select a video to start playing</p>
+</div>
+<video id="video" controls playsinline hidden></video>
+</div>
+
+<label class="upload">
+📁 SELECT VIDEO
+<input type="file" id="file" accept="video/*,.mkv,.avi,.mov,.mp4,.webm">
+</label>
+
+<div class="controls">
+<button id="play">▶ Play</button>
+<button id="pause">⏸ Pause</button>
+<button id="back">↶ 10 sec</button>
+<button id="forward">10 sec ↷</button>
+<button id="fullscreen">⛶ Full Screen</button>
+</div>
+
+<div class="controls">
+<label>Speed:
+<select id="speed">
+<option value="0.5">0.5x</option>
+<option value="0.75">0.75x</option>
+<option value="1" selected>1x</option>
+<option value="1.25">1.25x</option>
+<option value="1.5">1.5x</option>
+<option value="2">2x</option>
+</select>
+</label>
+</div>
+
+<p id="filename">No video selected</p>
+
+<div class="drop" id="drop">
+Or drag and drop your video here
+</div>
+</main>
+
+<footer>JARVIS VIDEO PLAYER © 2026</footer>
+
+<script>
+const video=document.getElementById('video');
+const file=document.getElementById('file');
+const placeholder=document.getElementById('placeholder');
+const filename=document.getElementById('filename');
+let currentURL=null;
+
+function loadVideo(f){
+ if(!f)return;
+ if(!f.type.startsWith('video/') &&
+ !/\.(mp4|mkv|avi|mov|webm|m4v|3gp)$/i.test(f.name)){
+ alert('Please select a video file.');
+ return;
+ }
+ if(currentURL)URL.revokeObjectURL(currentURL);
+ currentURL=URL.createObjectURL(f);
+ video.src=currentURL;
+ video.hidden=false;
+ placeholder.hidden=true;
+ filename.textContent='Now Playing: '+f.name;
+ video.load();
+ video.play().catch(()=>{});
+}
+file.addEventListener('change',e=>loadVideo(e.target.files[0]));
+document.getElementById('play').onclick=()=>video.play();
+document.getElementById('pause').onclick=()=>video.pause();
+document.getElementById('back').onclick=()=>video.currentTime=Math.max(0,video.currentTime-10);
+document.getElementById('forward').onclick=()=>video.currentTime=Math.min(video.duration,video.currentTime+10);
+document.getElementById('fullscreen').onclick=()=>{
+ if(video.requestFullscreen)video.requestFullscreen();
+ else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
+};
+document.getElementById('speed').onchange=e=>video.playbackRate=Number(e.target.value);
+
+const drop=document.getElementById('drop');
+drop.addEventListener('dragover',e=>{
+ e.preventDefault();drop.classList.add('active');
+});
+drop.addEventListener('dragleave',()=>drop.classList.remove('active'));
+drop.addEventListener('drop',e=>{
+ e.preventDefault();drop.classList.remove('active');
+ loadVideo(e.dataTransfer.files[0]);
+});
+</script>
+</body>
+</html>
+
